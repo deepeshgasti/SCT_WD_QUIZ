@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSC GD 100 Questions Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: url('https://img.freepik.com/premium-photo/3d-render-question-marks-dark-grey-background_118019-1639.jpg') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        height: 100vh;
+        color: white;
+    }
+    .container {
+        display: flex;
+        background: rgba(0, 0, 0, 0.85);
+        border-radius: 10px;
+        overflow: hidden;
+        max-width: 1000px;
+        width: 95%;
+        height: 95%;
+    }
+    .numbers {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(50, auto);
+        gap: 5px;
+        padding: 10px;
+        background: rgba(50,50,50,0.9);
+        overflow-y: auto;
+    }
+    .numbers button {
+        font-size: 1em;
+        padding: 10px;
+        background: #444;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: 0.3s;
+    }
+    .numbers button:hover { background: darkcyan; }
+    .numbers button.correct { background: green !important; }
+    .numbers button.wrong { background: red !important; }
+    .quiz-area {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+    }
+    .question { font-size: 1.2em; margin-bottom: 15px; }
+    .answers button {
+        display: block;
+        padding: 10px;
+        margin: 6px 0;
+        width: 100%;
+        font-size: 1em;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background: #666;
+        color: white;
+        transition: background 0.3s;
+    }
+    .answers button.correct { background: green; }
+    .answers button.wrong { background: red; }
+    .answers button:disabled { cursor: not-allowed; opacity: 0.8; }
+    .submit-question, .submit-quiz {
+        padding: 10px 20px;
+        margin-top: 15px;
+        background: crimson;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1em;
+    }
+    .submit-question:hover, .submit-quiz:hover { background: darkred; }
+    .result {
+        margin-top: 20px;
+        font-size: 1.2em;
+        font-weight: bold;
+        white-space: pre-line;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="numbers" id="numberButtons"></div>
+    <div class="quiz-area">
+        <div id="questionArea">Select a question number to start</div>
+        <button class="submit-quiz" id="finalSubmit" style="display:none;">Submit Quiz</button>
+        <div class="result" id="result"></div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { q: "Who is the Father of the Indian Constitution?", options: ["Mahatma Gandhi", "Dr. B.R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"], correct: 1 },
+    { q: "What is the capital of India?", options: ["Mumbai", "Delhi", "Kolkata", "Chennai"], correct: 1 },
+    { q: "Which river is the longest in India?", options: ["Yamuna", "Ganga", "Godavari", "Brahmaputra"], correct: 1 },
+    { q: "Who is known as the Missile Man of India?", options: ["C.V. Raman", "Dr. A.P.J. Abdul Kalam", "Homi Bhabha", "Vikram Sarabhai"], correct: 1 },
+    { q: "Which is the national animal of India?", options: ["Lion", "Tiger", "Elephant", "Leopard"], correct: 1 },
+    { q: "When did India gain independence?", options: ["1945", "1946", "1947", "1950"], correct: 2 },
+    { q: "Who wrote the National Anthem of India?", options: ["Bankim Chandra Chatterjee", "Rabindranath Tagore", "Sarojini Naidu", "Subhash Chandra Bose"], correct: 1 },
+    { q: "Which is the smallest state in India by area?", options: ["Goa", "Sikkim", "Nagaland", "Tripura"], correct: 0 },
+    { q: "What is 12 × 8?", options: ["96", "108", "112", "128"], correct: 0 },
+    { q: "Which is the currency of Japan?", options: ["Won", "Yen", "Dollar", "Peso"], correct: 1 },
+    { q: "Who was the first President of India?", options: ["Rajendra Prasad", "S. Radhakrishnan", "Zakir Hussain", "V.V. Giri"], correct: 0 },
+    { q: "Which Mughal ruler built the Taj Mahal?", options: ["Akbar", "Shah Jahan", "Aurangzeb", "Humayun"], correct: 1 },
+    { q: "In which year did the Jallianwala Bagh massacre occur?", options: ["1917", "1919", "1920", "1922"], correct: 1 },
+    { q: "Who is called the Iron Man of India?", options: ["Subhas Chandra Bose", "Sardar Patel", "Bal Gangadhar Tilak", "Lal Bahadur Shastri"], correct: 1 },
+    { q: "Which is the largest planet in our Solar System?", options: ["Earth", "Mars", "Jupiter", "Saturn"], correct: 2 },
+    { q: "What is the national fruit of India?", options: ["Apple", "Banana", "Mango", "Orange"], correct: 2 },
+    { q: "Who invented the light bulb?", options: ["Alexander Graham Bell", "Thomas Edison", "James Watt", "Isaac Newton"], correct: 1 },
+    { q: "Which is the longest river in the world?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], correct: 1 },
+    { q: "Which is the largest continent?", options: ["Asia", "Africa", "Europe", "North America"], correct: 0 },
+    { q: "What is the boiling point of water?", options: ["90°C", "95°C", "100°C", "110°C"], correct: 2 },
+    { q: "Who discovered gravity?", options: ["Albert Einstein", "Isaac Newton", "Galileo Galilei", "Nicolas Copernicus"], correct: 1 },
+    { q: "Which sport is associated with Wimbledon?", options: ["Cricket", "Football", "Tennis", "Hockey"], correct: 2 },
+    { q: "Which is the fastest land animal?", options: ["Tiger", "Cheetah", "Horse", "Leopard"], correct: 1 },
+    { q: "Which gas do humans exhale?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"], correct: 1 },
+    { q: "Which is the largest ocean in the world?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], correct: 2 },
+    { q: "Which instrument is used to measure temperature?", options: ["Barometer", "Thermometer", "Hygrometer", "Speedometer"], correct: 1 },
+    { q: "Which is the national flower of India?", options: ["Rose", "Lily", "Lotus", "Sunflower"], correct: 2 },
+    { q: "Who was the first Prime Minister of India?", options: ["Lal Bahadur Shastri", "Jawaharlal Nehru", "Indira Gandhi", "Rajiv Gandhi"], correct: 1 },
+    { q: "Which country gifted the Statue of Liberty to the USA?", options: ["Germany", "France", "Italy", "England"], correct: 1 },
+    { q: "Who discovered the sea route to India?", options: ["Columbus", "Vasco da Gama", "Magellan", "Marco Polo"], correct: 1 },
+    { q: "Which planet is called the Red Planet?", options: ["Earth", "Mars", "Venus", "Jupiter"], correct: 1 },
+    { q: "Where is the headquarters of ISRO?", options: ["Mumbai", "Chennai", "Bengaluru", "Hyderabad"], correct: 2 },
+    { q: "What is the capital of Rajasthan?", options: ["Jodhpur", "Jaipur", "Udaipur", "Kota"], correct: 1 },
+    { q: "Which vitamin is produced in the human body in sunlight?", options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"], correct: 3 },
+    { q: "How many states are there in India?", options: ["28", "29", "30", "31"], correct: 0 },
+    { q: "What is 15 × 12?", options: ["160", "170", "180", "190"], correct: 2 },
+    { q: "Who was the first woman Prime Minister of India?", options: ["Sarojini Naidu", "Indira Gandhi", "Sushma Swaraj", "Pratibha Patil"], correct: 1 },
+    { q: "Which planet has the most moons?", options: ["Jupiter", "Saturn", "Uranus", "Neptune"], correct: 1 },
+    { q: "Which state is called the ‘Land of Rising Sun’ in India?", options: ["Sikkim", "Arunachal Pradesh", "Nagaland", "Mizoram"], correct: 1 },
+    { q: "Which is the smallest bone in the human body?", options: ["Femur", "Stapes", "Ulna", "Radius"], correct: 1 },
+    { q: "What is the chemical symbol for Gold?", options: ["Ag", "Au", "Gd", "Pt"], correct: 1 },
+    { q: "Where is the Charminar located?", options: ["Hyderabad", "Delhi", "Lucknow", "Agra"], correct: 0 },
+    { q: "Who wrote ‘Discovery of India’?", options: ["Rabindranath Tagore", "Jawaharlal Nehru", "Mahatma Gandhi", "Subhash Chandra Bose"], correct: 1 },
+    { q: "Which is the largest desert in the world?", options: ["Thar", "Sahara", "Kalahari", "Gobi"], correct: 1 },
+    { q: "Which gas is filled in balloons?", options: ["Oxygen", "Hydrogen", "Helium", "Carbon Dioxide"], correct: 2 },
+    { q: "What is the square root of 144?", options: ["10", "11", "12", "14"], correct: 2 },
+    { q: "Which Indian city is called ‘Pink City’?", options: ["Udaipur", "Jaipur", "Bhopal", "Jodhpur"], correct: 1 },
+    { q: "Who is known as the Nightingale of India?", options: ["Sarojini Naidu", "Indira Gandhi", "Annie Besant", "Mother Teresa"], correct: 0 },
+    { q: "Which is the largest gland in the human body?", options: ["Pancreas", "Liver", "Kidney", "Heart"], correct: 1 },
+    { q: "What is the national game of India (as per Govt.)?", options: ["Cricket", "Hockey", "Football", "Kabaddi"], correct: 1 }
+];
+
+// Add placeholders until 100
+while(questions.length < 100) {
+    questions.push({
+        q: "Sample Question " + (questions.length+1),
+        options: ["Option A", "Option B", "Option C", "Option D"],
+        correct: Math.floor(Math.random()*4)
+    });
+}
+
+let answers = Array(questions.length).fill(null);
+let submitted = Array(questions.length).fill(false);
+
+function createNumberButtons() {
+    const numberDiv = document.getElementById("numberButtons");
+    for (let i = 0; i < questions.length; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i + 1;
+        btn.onclick = () => loadQuestion(i);
+        numberDiv.appendChild(btn);
+    }
+}
+createNumberButtons();
+
+function loadQuestion(index) {
+    const qArea = document.getElementById("questionArea");
+    if (submitted[index]) {
+        qArea.innerHTML = `<div class="question">${questions[index].q}</div>
+            <div class="answers">${questions[index].options.map((opt, i) =>
+            `<button disabled class="${i === questions[index].correct ? 'correct' : (answers[index] === i ? 'wrong' : '')}">${opt}</button>`
+        ).join("")}</div>
+        <p><em>Question already submitted.</em></p>`;
+        return;
+    }
+    qArea.innerHTML = `
+        <div class="question">${questions[index].q}</div>
+        <div class="answers" id="answerButtons">
+            ${questions[index].options.map((opt, i) => `<button onclick="selectOption(${index},${i}, this)">${opt}</button>`).join("")}
+        </div>
+        <button class="submit-question" onclick="submitQuestion(${index})">Submit Question</button>
+    `;
+}
+
+function selectOption(qIndex, optIndex, btn) {
+    answers[qIndex] = optIndex;
+    document.querySelectorAll("#answerButtons button").forEach(b => b.style.background = "#666");
+    btn.style.background = "darkcyan";
+}
+
+function submitQuestion(index) {
+    if (answers[index] === null) {
+        alert("Please select an option first!");
+        return;
+    }
+    submitted[index] = true;
+    const btns = document.querySelectorAll("#answerButtons button");
+    btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === questions[index].correct) b.classList.add("correct");
+        else if (i === answers[index]) b.classList.add("wrong");
+    });
+    const numberBtns = document.querySelectorAll(".numbers button");
+    if (answers[index] === questions[index].correct) numberBtns[index].classList.add("correct");
+    else numberBtns[index].classList.add("wrong");
+
+    if (submitted.every(s => s)) {
+        document.getElementById("finalSubmit").style.display = "inline-block";
+    }
+}
+
+document.getElementById("finalSubmit").onclick = () => {
+    let score = 0, attempted = 0, wrong = 0;
+    for (let i = 0; i < questions.length; i++) {
+        if (answers[i] !== null) attempted++;
+        if (answers[i] === questions[i].correct) score++;
+    }
+    wrong = attempted - score;
+
+    if (attempted < questions.length) {
+        alert("Please attempt all questions before submitting!");
+        return;
+    }
+
+    let grade;
+    if (score >= 90) grade = "O";
+    else if (score >= 80) grade = "A+";
+    else if (score >= 60) grade = "A";
+    else if (score >= 45) grade = "B+";
+    else if (score >= 35) grade = "P";
+    else grade = "F";
+
+    document.getElementById("result").innerHTML =
+        `Attempted: ${attempted}\nCorrect: ${score}\nWrong: ${wrong}\nScore: ${score}/100\nGrade: ${grade}`;
+};
+</script>
+
+</body>
+</html>
